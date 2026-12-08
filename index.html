@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyPilot AI - Reka</title>
+<style>
+body{font-family:sans-serif;background:#f2f2f2;padding:15px;margin:0}
+h1{text-align:center}
+.card{background:white;padding:15px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 5px #ddd}
+button{background:black;color:white;border:none;padding:10px 15px;border-radius:8px;width:100%;margin-top:8px}
+input,textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin-top:8px;box-sizing:border-box}
+.menu{display:flex;gap:8px;overflow:auto}
+.menu button{width:auto;white-space:nowrap}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<h1>✈️ StudyPilot AI</h1>
+<p style="text-align:center">Halo Reka! Mau belajar apa hari ini?</p>
+
+<div class="menu">
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('quiz')">Quiz</button>
+<button onclick="show('notes')">Notes</button>
+<button onclick="show('planner')">Planner</button>
+</div>
+
+<div id="dashboard" class="card">
+<h2>📊 Dashboard</h2>
+<p>Progress belajar kamu:</p>
+<p><b id="progressText">0% - Yuk mulai!</b></p>
+<p>XP: <span id="xp">0</span> | Badge: <span id="badge">Pemula</span></p>
+<button onclick="tambahXP()">+ Selesaikan 1 Tugas (+10 XP)</button>
+</div>
+
+<div id="quiz" class="card hidden">
+<h2>📝 Quiz Informatika</h2>
+<p>1. Tag untuk membuat judul besar adalah?</p>
+<button onclick="jawab(true,this)">A. &lt;h1&gt;</button>
+<button onclick="jawab(false,this)">B. &lt;p&gt;</button>
+<button onclick="jawab(false,this)">C. &lt;table&gt;</button>
+<p id="quizHasil"></p>
+</div>
+
+<div id="notes" class="card hidden">
+<h2>📒 Notes</h2>
+<textarea id="noteInput" placeholder="Tulis catatan kamu di sini..."></textarea>
+<button onclick="simpanNote()">Simpan Notes</button>
+<p id="noteHasil"></p>
+</div>
+
+<div id="planner" class="card hidden">
+<h2>📅 Planner Hari Ini</h2>
+<input id="tugasInput" placeholder="Contoh: Belajar HTML 30 menit">
+<button onclick="tambahTugas()">Tambah Tugas</button>
+<ul id="listTugas"></ul>
+</div>
+
+<script>
+let xp = 0;
+function show(id){
+  ['dashboard','quiz','notes','planner'].forEach(x=>{
+    document.getElementById(x).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+function tambahXP(){
+  xp+=10;
+  document.getElementById('xp').innerText=xp;
+  document.getElementById('progressText').innerText=xp+'% - Semangat!';
+  if(xp>=30) document.getElementById('badge').innerText='Rajin 🔥';
+  if(xp>=100) document.getElementById('badge').innerText='Master 🏆';
+  alert('Mantap! +10 XP');
+}
+function jawab(benar,btn){
+  document.getElementById('quizHasil').innerText = benar ? '✅ BENAR! +10 XP' : '❌ Salah, coba lagi! Jawabannya A. <h1>';
+  if(benar) tambahXP();
+}
+function simpanNote(){
+  let v=document.getElementById('noteInput').value;
+  document.getElementById('noteHasil').innerText='Tersimpan: '+v;
+  localStorage.setItem('note',v);
+  alert('Notes tersimpan!');
+}
+function tambahTugas(){
+  let v=document.getElementById('tugasInput').value;
+  if(!v) return alert('Isi dulu tugasnya');
+  let li=document.createElement('li');
+  li.innerText=v;
+  document.getElementById('listTugas').appendChild(li);
+  document.getElementById('tugasInput').value='';
+}
+</script>
+</body>
+</html>
