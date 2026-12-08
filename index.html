@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klik Koin - Reka Game</title>
+<style>
+body{font-family:sans-serif;background:#FFF3CD;text-align:center;padding:20px;margin:0}
+h1{margin:5px}
+.card{background:white;padding:20px;border-radius:20px;box-shadow:0 4px 10px #ddd;max-width:400px;margin:15px auto}
+#koin{font-size:100px;cursor:pointer;transition:0.1s;user-select:none}
+#koin:active{transform:scale(0.9)}
+button{background:black;color:white;border:none;padding:12px;border-radius:10px;width:100%;margin-top:10px;font-size:15px}
+button:disabled{background:#ccc}
+.upgrade{background:#f8f8f8;border:1px solid #ddd;padding:10px;border-radius:10px;margin-top:10px;text-align:left}
+small{color:#666}
+</style>
+</head>
+<body>
+
+<h1>🪙 KLIK KOIN</h1>
+<p>by Reka Game • Klik secepatnya, jadi Sultan Koin!</p>
+
+<div class="card">
+  <p>KOIN KAMU</p>
+  <h1 id="koinCount">0 🪙</h1>
+  <p>Waktu: <b id="timer">30</b> detik | Per Klik: <b id="perKlik">1</b> koin</p>
+  <div id="koin" onclick="klik()">🪙</div>
+  <p id="pesan">Klik koinnya secepat mungkin!</p>
+  <button onclick="mulaiGame()" id="btnMulai">▶️ MULAI GAME</button>
+  <button onclick="shareSkor()" style="background:#25D366">📤 Share Skor ke WA / Temen</button>
+</div>
+
+<div class="card">
+  <h3>🛒 TOKO UPGRADE</h3>
+  <div class="upgrade">
+    <b>✌️ Klik x2</b><br><small>1 klik = 2 koin</small><br>
+    <button onclick="beli('x2',50)" id="btnX2">Beli - 50 Koin</button>
+  </div>
+  <div class="upgrade">
+    <b>🤖 Auto Click</b><br><small>Dapet 5 koin otomatis tiap detik</small><br>
+    <button onclick="beli('auto',150)" id="btnAuto">Beli - 150 Koin</button>
+  </div>
+  <div class="upgrade">
+    <b>🔥 Klik x5 SULTAN</b><br><small>1 klik = 5 koin</small><br>
+    <button onclick="beli('x5',500)" id="btnX5">Beli - 500 Koin</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>🏆 SKOR TERTINGGI</h3>
+  <p id="best">Belum ada skor. Main dulu!</p>
+  <small>Game ini gratis. Kalau rame, nanti aku tambahin hadiah / skin keren!</small>
+</div>
+
+<script>
+let koin = 0;
+let perKlik = 1;
+let waktu = 30;
+let main = false;
+let auto = false;
+let timerInterval;
+
+function mulaiGame(){
+  if(main) return;
+  main = true;
+  koin = 0;
+  waktu = 30;
+  update();
+  document.getElementById('pesan').innerText = 'GAS! KLIK TERUS!';
+  document.getElementById('btnMulai').innerText = 'Lagi Main...';
+  timerInterval = setInterval(()=>{
+    waktu--;
+    document.getElementById('timer').innerText = waktu;
+    if(waktu<=0){
+      clearInterval(timerInterval);
+      main = false;
+      document.getElementById('pesan').innerText = 'WAKTU HABIS! Skor kamu: '+koin+' koin!';
+      document.getElementById('btnMulai').innerText = '▶️ MAIN LAGI';
+      let best = localStorage.getItem('bestKoin') || 0;
+      if(koin > best){
+        localStorage.setItem('bestKoin', koin);
+        document.getElementById('best').innerText = '🏆 Rekor Baru: '+koin+' koin!';
+        alert('REKOR BARU! Kamu dapet '+koin+' koin!');
+      }
+    }
+  },1000);
+}
+
+function klik(){
+  if(!main){
+    alert('Pencet MULAI GAME dulu!');
+    return;
+  }
+  koin += perKlik;
+  update();
+}
+
+function beli(jenis,harga){
+  if(koin < harga){
+    alert('Koin kamu kurang! Klik dulu biar nambah.');
+    return;
+  }
+  koin -= harga;
+  if(jenis=='x2'){ perKlik=2; document.getElementById('btnX2').innerText='UDAH DIBELI ✅'; document.getElementById('btnX2').disabled=true; }
+  if(jenis=='x5'){ perKlik=5; document.getElementById('btnX5').innerText='UDAH DIBELI ✅'; document.getElementById('btnX5').disabled=true; }
+  if(jenis=='auto' && !auto){
+    auto=true;
+    document.getElementById('btnAuto').innerText='UDAH DIBELI ✅';
+    document.getElementById('btnAuto').disabled=true;
+    setInterval(()=>{ if(main){ koin+=5; update(); } },1000);
+  }
+  update();
+  alert('Berhasil beli upgrade!');
+}
+
+function update(){
+  document.getElementById('koinCount').innerText = koin+' 🪙';
+  document.getElementById('perKlik').innerText = perKlik;
+  document.getElementById('timer').innerText = waktu;
+}
+
+function shareSkor(){
+  let teks = 'Aku dapet '+koin+' koin di game Klik Koin buatan Reka! Kamu bisa kalahin aku gak? Coba main di sini: https://mikajr56-coder.github.io/studypilot-ai/';
+  window.open('https://wa.me/?text='+encodeURIComponent(teks));
+}
+
+// Load best score
+let bestSaved = localStorage.getItem('bestKoin');
+if(bestSaved) document.getElementById('best').innerText = '🏆 Rekor Kamu: '+bestSaved+' koin';
+</script>
+</body>
+</html>
