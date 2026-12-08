@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klik Koin V6 - Cuan Edition</title>
+<style>
+body{font-family:sans-serif;background:linear-gradient(#43cea2,#185a9d);text-align:center;padding:12px;margin:0;min-height:100vh}
+.card{background:white;padding:16px;border-radius:20px;box-shadow:0 5px 15px rgba(0,0,0,.25);max-width:480px;margin:10px auto}
+#koin{font-size:115px;cursor:pointer;transition:.08s;user-select:none}
+#koin:active{transform:scale(.85) rotate(-8deg)}
+button{background:black;color:white;border:none;padding:11px;border-radius:10px;width:100%;margin-top:8px;font-size:14px}
+button:disabled{background:#ccc}
+.box{background:#E8F5E9;border:1px solid #81C784;padding:10px;border-radius:12px;margin-top:10px;text-align:left}
+input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+.badge{background:gold;padding:3px 8px;border-radius:20px;font-size:12px}
+.bar{background:#eee;height:18px;border-radius:10px;overflow:hidden}
+.barFill{background:#FF5722;height:100%;width:100%}
+.topupBox{background:#FFFDE7;border:2px dashed #FFB300;padding:12px;border-radius:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1 style="color:white">🪙 KLIK KOIN V6</h1>
+<p style="color:white">Cuan Edition • Tanpa Slot • Main Bersih, Kaya Beneran!</p>
+
+<div class="card">
+  <p><b id="namaPlayer">Player</b> <span class="badge" id="level">Desa 🌱</span> | Gems: 💎 <b id="gems">0</b> | Clan: <b id="clanName">-</b></p>
+  <input id="inputNama" placeholder="Nama kamu">
+  <button onclick="setNama()" style="background:#6A1B9A">Simpan Nama</button>
+  <input id="inputClan" placeholder="Nama Clan, contoh: Clan Bandung" style="margin-top:8px">
+  <button onclick="setClan()" style="background:#00897B">Gabung Clan</button>
+  <h1 id="koinCount">0 🪙</h1>
+  <p>Waktu: <b id="timer">30</b>s | Per Klik: <b id="perKlik">1</b> | Combo: <b id="comboText">x1</b></p>
+  <div id="koin" onclick="klik()">🪙</div>
+  <div id="koinEmas" onclick="klikEmas()" style="display:none;font-size:55px;cursor:pointer">🌟 +100!</div>
+  <p id="pesan">Pencet MULAI! Klik 30x panggil BOSS!</p>
+  <button onclick="mulaiGame()" id="btnMulai">▶️ MULAI GAME</button>
+  <button onclick="klaimHarian()" style="background:#43A047">🎁 Hadiah Harian</button>
+  <button onclick="shareSkor()" style="background:#25D366">📤 Share & Tantang Temen</button>
+</div>
+
+<div class="card" id="bossCard" style="display:none;border:3px solid red">
+  <h2 style="color:red">👹 BOSS MUNCUL!</h2>
+  <div id="boss" onclick="serangBoss()" style="font-size:100px;cursor:pointer">👹</div>
+  <div class="bar"><div class="barFill" id="bossHPBar"></div></div>
+  <p>HP: <b id="bossHP">100</b>/100 • Waktu: <b id="bossTimer">20</b>s</p>
+</div>
+
+<div class="card">
+  <h3>🎫 BATTLE PASS - Hadiah Rajin Main</h3>
+  <p>Level: <b id="bpLevel">1</b>/10 | XP: <b id="bpXP">0</b>/100</p>
+  <div class="bar"><div class="barFill" id="bpBar" style="background:#7B1FA2;width:0%"></div></div>
+  <button onclick="klaimBP()" style="background:#7B1FA2">🎫 Klaim Hadiah Battle Pass</button>
+  <small>Makin banyak klik, makin cepet naik level!</small>
+</div>
+
+<div class="card">
+  <h3>🐾 PET & TOKO</h3>
+  <div class="box">🐱 Kucing +2/detik - 200 Koin <button onclick="beliPet('kucing',200,2)">Beli</button></div>
+  <div class="box">🐉 Naga +10/detik - 800 Koin <button onclick="beliPet('naga',800,10)">Beli</button></div>
+  <div class="box">🦄 Unicorn +25/detik - 2000 Koin <button onclick="beliPet('unicorn',2000,25)">Beli</button></div>
+  <p>Pet: <b id="petList">Belum punya</b></p>
+</div>
+
+<div class="card">
+  <h3>💰 TOP UP - CARA DAPET DUIT BENERAN</h3>
+  <p>Mau langsung kaya tanpa capek klik? Top up aja, aman & resmi!</p>
+  <div class="topupBox">
+    <b>Paket Hemat - Rp 5.000</b><br>Dapet 1000 Koin + 1 Gems<br>
+    <button onclick="topupWA('Paket Hemat 5rb - 1000 Koin')" style="background:#25D366">💬 Beli via WA - 5rb</button>
+  </div>
+  <div class="topupBox">
+    <b>Paket Sultan - Rp 10.000</b><br>Dapet 5000 Koin + 5 Gems + Skin LEGEND 🌈<br>
+    <button onclick="topupWA('Paket Sultan 10rb - 5000 Koin + Skin Legend')" style="background:#E91E63">💬 Beli via WA - 10rb</button>
+  </div>
+  <div class="topupBox">
+    <b>Paket Dewa - Rp 20.000</b><br>Dapet 15000 Koin + 15 Gems + Pet Alien 👽 + Prestige x2<br>
+    <button onclick="topupWA('Paket Dewa 20rb')" style="background:#FF9800">💬 Beli via WA - 20rb</button>
+  </div>
+  <p><small>Cara beli: Pencet tombol, chat WA admin, transfer via QRIS / DANA, admin kirim KODE, masukin kode di bawah.</small></p>
+  <input id="kodeTopup" placeholder="Masukin KODE Top Up dari admin, contoh: SULTAN10">
+  <button onclick="tukarKode()" style="background:#1565C0">✅ TUKAR KODE JADI KOIN</button>
+  <p id="kodeHasil"></p>
+  <p><small><b>Buat kamu sebagai admin:</b> Kode-nya: SULTAN10 = 5000 Koin, HEMAT5 = 1000 Koin, DEWA20 = 15000 Koin. Jangan kasih tau kode ini ke orang yang belum bayar!</small></p>
+</div>
+
+<div class="card">
+  <h3>🏅 PIALA & LEADERBOARD</h3>
+  <p>Piala: <span id="piala">Belum ada</span></p>
+  <ol id="leaderboard"></ol>
+  <p id="best">Belum ada skor</p>
+</div>
+
+<script>
+let koin=parseInt(localStorage.getItem('koinTotal')||0);
+let gems=parseInt(localStorage.getItem('gems')||0);
+let perKlik=1, waktu=30, main=false, combo=1, comboCount=0, prestigeMult=parseInt(localStorage.getItem('prestigeMult')||1);
+let petPerDetik=parseInt(localStorage.getItem('petPerDetik')||0);
+let klikTotal=parseInt(localStorage.getItem('klikTotal')||0);
+let skin=localStorage.getItem('skin')||'🪙';
+let petList=localStorage.getItem('petList')||'Belum punya';
+let pialaList=JSON.parse(localStorage.getItem('piala')||'[]');
+let bpXP=parseInt(localStorage.getItem('bpXP')||0), bpLevel=parseInt(localStorage.getItem('bpLevel')||1);
+let timerInterval, comboTimer, bossHP=100, bossTimer=20, bossInterval, bossAktif=false, totalKlikGame=0;
+
+function update(){
+  document.getElementById('koinCount').innerText=koin+' '+skin;
+  document.getElementById('gems').innerText=gems;
+  document.getElementById('perKlik').innerText=perKlik*prestigeMult;
+  document.getElementById('timer').innerText=waktu;
+  document.getElementById('comboText').innerText='x'+combo;
+  document.getElementById('petList').innerText=petList+' (+'+petPerDetik+'/detik)';
+  document.getElementById('koin').innerText=skin;
+  document.getElementById('bpLevel').innerText=bpLevel;
+  document.getElementById('bpXP').innerText=bpXP;
+  document.getElementById('bpBar').style.width=(bpXP%100)+'%';
+  let dunia='Desa 🌱'; if(koin>=2000) dunia='Kota 🏙️'; if(koin>=10000) dunia='Kerajaan 👑'; if(koin>=50000) dunia='Galaksi 🌌';
+  document.getElementById('level').innerText=dunia;
+  localStorage.setItem('koinTotal',koin); localStorage.setItem('gems',gems); localStorage.setItem('klikTotal',klikTotal); localStorage.setItem('bpXP',bpXP); localStorage.setItem('bpLevel',bpLevel);
+  tampilBoard(); cekPiala();
+}
+function cekPiala(){
+  let baru=[];
+  if(klikTotal>=1 && !pialaList.includes('Klik Pertama 🖱️')) baru.push('Klik Pertama 🖱️');
+  if(koin>=1000 && !pialaList.includes('Sultan 1000 👑')) baru.push('Sultan 1000 👑');
+  if(koin>=10000 && !pialaList.includes('Raja 10000 💎')) baru.push('Raja 10000 💎');
+  if(localStorage.getItem('bossKalah')=='1' && !pialaList.includes('Pembunuh Boss 👹')) baru.push('Pembunuh Boss 👹');
+  if(bpLevel>=10 && !pialaList.includes('LEGEND 🔥')) baru.push('LEGEND 🔥');
+  if(baru.length>0){ pialaList=pialaList.concat(baru); localStorage.setItem('piala',JSON.stringify(pialaList)); alert('🏅 PIALA BARU: '+baru.join(', ')); }
+  document.getElementById('piala').innerText=pialaList.join(' • ')||'Belum ada';
+}
+function setNama(){ let n=document.getElementById('inputNama').value; if(!n) return alert('Isi nama dulu'); localStorage.setItem('namaPlayer',n); document.getElementById('namaPlayer').innerText=n; alert('Halo '+n); }
+function setClan(){ let c=document.getElementById('inputClan').value; if(!c) return alert('Isi clan dulu'); localStorage.setItem('clan',c); document.getElementById('clanName').innerText=c; alert('Masuk Clan '+c); }
+function mulaiGame(){
+  if(main) return; main=true; waktu=30; combo=1; comboCount=0; totalKlikGame=0; update();
+  document.getElementById('pesan').innerText='GAS! 30 klik panggil BOSS!';
+  document.getElementById('btnMulai').innerText='Lagi Main...';
+  timerInterval=setInterval(()=>{
+    waktu--; update();
+    if(Math.random()<0.2){ document.getElementById('koinEmas').style.display='block'; setTimeout(()=>{document.getElementById('koinEmas').style.display='none'},2000); }
+    if(waktu<=0){ clearInterval(timerInterval); main=false; document.getElementById('pesan').innerText='HABIS! Total: '+koin; document.getElementById('btnMulai').innerText='▶️ MAIN LAGI'; simpanSkor(); }
+  },1000);
+}
+function klik(){
+  if(!main){ alert('Pencet MULAI GAME dulu!'); return; }
+  comboCount++; klikTotal++; totalKlikGame++; bpXP+=1; if(bpXP>=100){ bpXP=0; bpLevel++; if(bpLevel>10) bpLevel=10; alert('🎫 BATTLE PASS NAIK LEVEL '+bpLevel+'!'); }
+  if(comboCount>=10) combo=2; if(comboCount>=25) combo=3; if(comboCount>=50) combo=5;
+  koin+=perKlik*combo*prestigeMult; update();
+  clearTimeout(comboTimer); comboTimer=setTimeout(()=>{combo=1; comboCount=0; update();},2000);
+  if(totalKlikGame>=30 && !bossAktif) munculBoss();
+}
+function klikEmas(){ koin+=100; document.getElementById('koinEmas').style.display='none'; update(); }
+function munculBoss(){
+  bossAktif=true; bossHP=100; bossTimer=20;
+  document.getElementById('bossCard').style.display='block';
+  document.getElementById('pesan').innerText='👹 BOSS MUNCUL! SERANG!';
+  bossInterval=setInterval(()=>{
+    bossTimer--; document.getElementById('bossTimer').innerText=bossTimer;
+    if(bossTimer<=0){ clearInterval(bossInterval); bossAktif=false; document.getElementById('bossCard').style.display='none'; document.getElementById('pesan').innerText='Boss kabur!'; totalKlikGame=0; }
+  },1000);
+}
+function serangBoss(){
+  if(!bossAktif) return; bossHP-=5; document.getElementById('bossHP').innerText=bossHP; document.getElementById('bossHPBar').style.width=bossHP+'%';
+  if(bossHP<=0){ clearInterval(bossInterval); bossAktif=false; document.getElementById('bossCard').style.display='none'; koin+=1000; localStorage.setItem('bossKalah','1'); update(); alert('🎉 BOSS KALAH! +1000 KOIN!'); }
+}
+function klaimBP(){ let hadiah=bpLevel*100; koin+=hadiah; update(); alert('Battle Pass klaim! +'+hadiah); }
+function klaimHarian(){ let today=new Date().toDateString(); if(localStorage.getItem('lastClaim')==today) return alert('Udah klaim hari ini!'); localStorage.setItem('lastClaim',today); koin+=150; update(); alert('🎁 +150'); }
+function beliPet(nama,harga,perDetik){ if(koin<harga) return alert('Koin kurang!'); koin-=harga; petPerDetik+=perDetik; petList+=', '+nama; localStorage.setItem('petPerDetik',petPerDetik); localStorage.setItem('petList',petList); update(); alert('Pet '+nama+' dibeli!'); }
+
+// --- INI BAGIAN DUITNYA ---
+// GANTI NOMOR INI JADI NOMOR WA KAMU! Contoh: 6281234567890
+let nomorWA = '6281234567890';
+function topupWA(paket){
+  let teks='Halo Kak! Aku mau Top Up game Klik Koin: '+paket+'\nNama di game: '+(localStorage.getItem('namaPlayer')||'Player')+'\nMinta QRIS / nomor DANA nya ya!';
+  window.open('https://wa.me/'+nomorWA+'?text='+encodeURIComponent(teks));
+}
+function tukarKode(){
+  let kode=document.getElementById('kodeTopup').value.trim().toUpperCase();
+  if(kode=='HEMAT5'){ koin+=1000; gems+=1; document.getElementById('kodeHasil').innerText='Berhasil! +1000 Koin +1 Gems'; }
+  else if(kode=='SULTAN10'){ koin+=5000; gems+=5; skin='🌈'; localStorage.setItem('skin',skin); document.getElementById('kodeHasil').innerText='Berhasil! +5000 Koin +5 Gems + Skin LEGEND!'; }
+  else if(kode=='DEWA20'){ koin+=15000; gems+=15; petPerDetik+=100; petList+=', Alien'; localStorage.setItem('petPerDetik',petPerDetik); localStorage.setItem('petList',petList); document.getElementById('kodeHasil').innerText='Berhasil! +15000 Koin + Pet Alien!'; }
+  else { document.getElementById('kodeHasil').innerText='Kode salah / belum bayar! Chat WA admin dulu ya!'; return; }
+  update(); alert('Top Up berhasil! Makasih udah beli!');
+}
+function simpanSkor(){ let nama=localStorage.getItem('namaPlayer')||'Player'; let board=JSON.parse(localStorage.getItem('board')||'[]'); board.push({nama:nama,skor:koin}); board.sort((a,b)=>b.skor-a.skor); board=board.slice(0,5); localStorage.setItem('board',JSON.stringify(board)); tampilBoard(); }
+function tampilBoard(){ let board=JSON.parse(localStorage.getItem('board')||'[]'); let html=''; board.forEach(b=>{ html+='<li>'+b.nama+' - '+b.skor+' koin</li>'; }); document.getElementById('leaderboard').innerHTML=html||'<li>Belum ada yang main</li>'; let best=localStorage.getItem('bestKoin')||0; if(koin>best) localStorage.setItem('bestKoin',koin); document.getElementById('best').innerText='Rekor Kamu: '+(localStorage.getItem('bestKoin')||0)+' koin'; }
+function shareSkor(){ let nama=localStorage.getItem('namaPlayer')||'Aku'; let teks=nama+' dapet '+koin+' koin di Klik Koin V6! Ada Top Up juga, mau jadi sultan? Main di sini: https://mikajr56-coder.github.io/studypilot-ai/'; window.open('https://wa.me/?text='+encodeURIComponent(teks)); }
+setInterval(()=>{ if(petPerDetik>0){ koin+=petPerDetik; update(); } },1000);
+let savedNama=localStorage.getItem('namaPlayer'); if(savedNama) document.getElementById('namaPlayer').innerText=savedNama;
+let savedClan=localStorage.getItem('clan'); if(savedClan) document.getElementById('clanName').innerText=savedClan;
+document.getElementById('koin').innerText=skin; update();
+</script>
+</body>
+</html>
